@@ -1235,9 +1235,13 @@ buffer-local render state and before resolving the query.  Run
         (sort   (bookmark-prop-get bookmark 'sort))
         (kind   (bookmark-prop-get bookmark 'kind))
         (filter (bookmark-prop-get bookmark 'filter)))
-    (pcase kind
-      ((or 'nodes 'nil) (org-roam-ql-search           query title filter sort))
-      ('backlinks       (org-roam-ql-search-backlinks query title filter sort)))))
+    ;; KLUDGE: `bookmark--jump-via' expects the current buffer to be
+    ;; the buffer the bookmark has jumped to.
+    (set-buffer
+     (window-buffer
+      (pcase kind
+        ((or 'nodes 'nil) (org-roam-ql-search           query title filter sort))
+        ('backlinks       (org-roam-ql-search-backlinks query title filter sort)))))))
 
 (put 'org-roam-ql--bookmark-open 'bookmark-handler-type "org-roam-ql query")
 
